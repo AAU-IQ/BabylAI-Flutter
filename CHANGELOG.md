@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## 1.0.25 - 2026-12-03
+
+- Update native Android and iOS SDKs to 1.1.31
+- Fix the first message waiting forever when the realtime connection is unavailable: the SDK retries with a time limit and shows Retry if it still cannot connect
+- Send messages only while the realtime connection is live, so a reply is no longer lost after the network changes mid-chat
+- Show the AI thinking indicator again in a new chat after a human agent session
+
 ## 1.0.24 - 2026-11-23
 
 - Update native Android and iOS SDKs to 1.1.30

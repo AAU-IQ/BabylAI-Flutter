@@ -28,7 +28,7 @@ Add this to your package's `pubspec.yaml` file:
 
 ```yaml
 dependencies:
-  babylai_flutter: ^1.0.24
+  babylai_flutter: ^1.0.25
 ```
 
 Then run:

@@ -2,9 +2,12 @@
 # To learn more about a Podspec see http://guides.cocoapods.org/syntax/podspec.html.
 # Run `pod lib lint babylai_flutter.podspec` to validate before publishing.
 #
+require 'yaml'
+
 Pod::Spec.new do |s|
   s.name             = 'babylai_flutter'
-  s.version          = '1.0.17'
+  # CocoaPods reruns prepare_command (the native SDK fetch) only when this podspec changes, so it tracks the plugin version.
+  s.version          = YAML.load_file(File.join(File.dirname(__FILE__), '..', 'pubspec.yaml'))['version']
   s.summary          = 'Flutter plugin for BabylAI SDK - AI-powered chat integration.'
   s.description      = <<-DESC
 A Flutter plugin that provides integration with BabylAI chat functionality, 

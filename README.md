@@ -16,6 +16,7 @@ A Flutter plugin that provides seamless integration with BabylAI's native Androi
 - 📬 Message receiving callback for custom notification handling
 - ⚠️ **Comprehensive Error Handling** - Global error callbacks for all SDK errors
 - ⚡ Quick access to active chats
+- 🕘 **Chat History** - Users reread past chats and continue an open chat, also after the app restarts
 - 🏗️ Environment-based configuration (Production/Development with logging control)
 - 🔒 Secure, predefined API endpoints
 - 📱 Native performance on both iOS and Android
@@ -28,7 +29,7 @@ Add this to your package's `pubspec.yaml` file:
 
 ```yaml
 dependencies:
-  babylai_flutter: ^1.0.25
+  babylai_flutter: ^1.0.26
 ```
 
 Then run:
@@ -116,6 +117,7 @@ void main() async {
       'name': 'John Doe',
       'email': 'john@example.com',
     },
+    enableHistory: true, // Optional: show the chat history button (see Chat History)
     themeConfig: const ThemeConfig(
       primaryColorHex: '#4A6741',           // Elegant forest green for light theme
       secondaryColorHex: '#D4AF37',         // Sophisticated gold for light theme
@@ -372,6 +374,45 @@ class _BabylAIExampleState extends State<BabylAIExample> {
 }
 ```
 
+### 4. Chat History
+
+Set `enableHistory: true` in `initialize()` to show a history button:
+
+- In the help screen header, for a help screen with an options menu.
+- In the chat bar, for a direct-assistant help screen.
+
+The history screen:
+
+- Lists the user's chats. Each chat shows an **Open** or **Closed** label, the date and the last message.
+- Reloads when the user pulls the list down (on iOS, from iOS 16).
+- Opens a closed chat read-only, with "This chat is closed" in place of the input bar.
+- Resumes an open chat live. The user can send messages and end the chat, also after the app was closed and opened again.
+
+History finds the user from the token. Send the same user object in the `user` field of your `Auth/client/get-token` request and as `userInfo`. Include the identity field that your tenant uses, for example `id`:
+
+```dart
+const user = {'id': 'customer-42', 'name': 'John Doe'};
+
+Future<String> fetchToken() async {
+  final response = await http.post(
+    Uri.parse('$baseUrl/Auth/client/get-token'),
+    headers: {'Content-Type': 'application/json'},
+    body: jsonEncode({'apiKey': apiKey, 'tenantId': tenantId, 'user': user}),
+  );
+  return jsonDecode(response.body)['token'] as String;
+}
+
+await BabylaiFlutter.initialize(
+  environmentConfig: EnvironmentConfig.production(),
+  locale: BabylAILocale.english,
+  userInfo: user,
+  enableHistory: true,
+  tokenCallback: fetchToken,
+);
+```
+
+When a chat is closed on the server, the open chat screen also shows "This chat is closed" in place of the input bar.
+
 ## Customization
 
 ### Theme Configuration
@@ -432,6 +473,7 @@ static Future<void> initialize({
   void Function(String message)? onMessageReceived,
   void Function(String code, String message, String details)? onError,
   ThemeConfig? themeConfig,
+  bool enableHistory = false,
 })
 ```
 
@@ -443,6 +485,7 @@ static Future<void> initialize({
 - `onMessageReceived`: Optional global callback for handling new messages
 - `onError`: Optional global callback for handling errors
 - `themeConfig`: Optional theme configuration for custom branding
+- `enableHistory`: Shows the chat history button. Default `false`. See [Chat History](#4-chat-history)
 
 ##### `launchChat()`
 

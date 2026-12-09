@@ -10,6 +10,9 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 late final String? _screenId;
 
+// History finds the user from the token, so this object goes to get-token and to userInfo.
+const Map<String, dynamic> demoUser = {'id': 'babylai-example-user-1'};
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
@@ -38,7 +41,7 @@ Future<void> main() async {
         'https://babylai-be.dev.kvm.creativeadvtech.ml/Auth/client/get-token',
       ),
       headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({'apiKey': apiKey, 'tenantId': tenantId}),
+      body: jsonEncode({'apiKey': apiKey, 'tenantId': tenantId, 'user': demoUser}),
     );
 
     if (response.statusCode == 200) {
@@ -56,6 +59,8 @@ Future<void> main() async {
           true, // Enable logging for debugging (set to false in production)
     ),
     locale: BabylAILocale.english,
+    userInfo: demoUser,
+    enableHistory: true,
     themeConfig: const ThemeConfig(
       primaryColorHex: '#F05A28',
       secondaryColorHex: '#283238',

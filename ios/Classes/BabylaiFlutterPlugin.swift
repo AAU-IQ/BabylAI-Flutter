@@ -92,6 +92,7 @@ public class BabylaiFlutterPlugin: NSObject, FlutterPlugin {
         
         // Parse optional userInfo
         let userInfo = args["userInfo"] as? [String: Any]
+        let enableHistory = args["enableHistory"] as? Bool ?? false
         // Parse optional theme config
         var themeConfigArg: ThemeConfig? = nil
         if let cfg = args["themeConfig"] as? [String: Any] {
@@ -160,6 +161,7 @@ public class BabylaiFlutterPlugin: NSObject, FlutterPlugin {
             locale: locale,
             userInfo: userInfo,
             themeConfig: themeConfigArg,
+            enableHistory: enableHistory,
             onMessageReceived: self.messageCallback,
             onErrorReceived: self.errorCallback
         )

@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## 1.0.26 - 2026-12-09
+
+- Update native Android and iOS SDKs to 1.1.32
+- Add chat history: pass `enableHistory: true` to `initialize()` to show a history button. Users can reread closed chats and continue an open chat, also after the app restarts
+- The history list shows an Open or Closed label for each chat and reloads when the user pulls it down (on iOS, from iOS 16)
+- A chat that the server closed shows "This chat is closed" in place of the input bar
+- History finds the user from the token: send the same user object to `Auth/client/get-token` and as `userInfo`
+
 ## 1.0.25 - 2026-12-03
 
 - Update native Android and iOS SDKs to 1.1.31

@@ -98,6 +98,7 @@ class BabylaiFlutterPlugin :
             k to it.value as Any
         }?.toMap() ?: emptyMap()
 
+        val enableHistory = args["enableHistory"] as? Boolean ?: false
         val themeMap = args["themeConfig"] as? Map<*, *>
         val themeConfig = themeMap?.let {
             val headerLogoName = it["headerLogo"] as? String
@@ -144,6 +145,7 @@ class BabylaiFlutterPlugin :
             locale = locale,
             userInfo = userInfo,
             themeConfig = themeConfig,
+            enableHistory = enableHistory,
             onErrorReceived = { err ->
                 channel.invokeMethod("onError", mapOf(
                     "code" to (err.javaClass.simpleName),

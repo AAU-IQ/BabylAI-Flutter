@@ -83,6 +83,7 @@ class BabylaiFlutter {
   /// [onMessageReceived]: Optional callback for handling new messages
   /// [onError]: Optional callback for handling errors
   /// [themeConfig]: Optional theme configuration for custom branding
+  /// [enableHistory]: Shows the chat history button; send the same user object to get-token as [userInfo]
   static Future<void> initialize({
     required EnvironmentConfig environmentConfig,
     required BabylAILocale locale,
@@ -91,6 +92,7 @@ class BabylaiFlutter {
     void Function(String message)? onMessageReceived,
     void Function(String code, String message, String details)? onError,
     ThemeConfig? themeConfig,
+    bool enableHistory = false,
   }) async {
     // Setup method call handler first
     await _setupMethodCallHandler();
@@ -107,6 +109,7 @@ class BabylaiFlutter {
       locale: locale,
       userInfo: userInfo,
       themeConfig: themeConfig,
+      enableHistory: enableHistory,
     );
 
     // Set token callback on native side

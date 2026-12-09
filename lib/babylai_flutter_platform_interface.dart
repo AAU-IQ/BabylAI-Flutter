@@ -43,6 +43,7 @@ abstract class BabylaiFlutterPlatform extends PlatformInterface {
     required BabylAILocale locale,
     Map<String, dynamic> userInfo = const {},
     ThemeConfig? themeConfig,
+    bool enableHistory = false,
   }) {
     throw UnimplementedError('initialize() has not been implemented.');
   }

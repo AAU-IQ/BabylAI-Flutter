@@ -24,6 +24,7 @@ class MethodChannelBabylaiFlutter extends BabylaiFlutterPlatform {
     required BabylAILocale locale,
     Map<String, dynamic> userInfo = const {},
     ThemeConfig? themeConfig,
+    bool enableHistory = false,
   }) async {
     await methodChannel.invokeMethod<void>('initialize', {
       'environment': environmentConfig.environment.value,
@@ -31,6 +32,7 @@ class MethodChannelBabylaiFlutter extends BabylaiFlutterPlatform {
       'locale': locale == BabylAILocale.arabic ? 'arabic' : 'english',
       'userInfo': userInfo,
       if (themeConfig != null) 'themeConfig': themeConfig.toMap(),
+      'enableHistory': enableHistory,
     });
   }
 

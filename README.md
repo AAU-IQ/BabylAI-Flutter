@@ -17,6 +17,7 @@ A Flutter plugin that provides seamless integration with BabylAI's native Androi
 - ⚠️ **Comprehensive Error Handling** - Global error callbacks for all SDK errors
 - ⚡ Quick access to active chats
 - 🕘 **Chat History** - Users reread past chats and continue an open chat, also after the app restarts
+- 🔔 **Chat Notifications** - BabylAI calls your webhook for replies the user did not see, and a notification tap opens the conversation
 - 🏗️ Environment-based configuration (Production/Development with logging control)
 - 🔒 Secure, predefined API endpoints
 - 📱 Native performance on both iOS and Android
@@ -29,7 +30,7 @@ Add this to your package's `pubspec.yaml` file:
 
 ```yaml
 dependencies:
-  babylai_flutter: ^1.0.26
+  babylai_flutter: ^1.0.27
 ```
 
 Then run:
@@ -413,6 +414,56 @@ await BabylaiFlutter.initialize(
 
 When a chat is closed on the server, the open chat screen also shows "This chat is closed" in place of the input bar.
 
+### 5. Chat Notifications
+
+The plugin has no push code. BabylAI calls a webhook on your server when the user is not on the chat screen. Your server sends the push with your push service, and your app opens the conversation when the user taps the notification.
+
+**What the plugin does without your help**
+
+- **Presence.** While the chat screen is on the screen, the app is active, the chat is open and the connection is live, the SDK tells BabylAI that the user is reading. BabylAI then sends no webhook call. When one of these stops, the SDK tells BabylAI that the user left.
+- **Client mark.** Each SDK request has the header `X-BabylAI-Client`, with the value `android-sdk` or `ios-sdk`. BabylAI calls your webhook only for chats that have this mark, so chats from an older plugin version cause no call. Turn the webhook on in the dashboard only after your app has the plugin version with this feature.
+
+**Open a conversation from a notification**
+
+Put the `conversationId` from the webhook call in your push. When the user taps the notification, call `initialize()` as usual, then call:
+
+```dart
+await BabylaiFlutter.openConversation(
+  conversationId: conversationId,
+  theme: BabylAITheme.light,
+  onOpened: (conversationId, isClosed) {
+    // The conversation is on the screen. Clear its notifications here.
+    // isClosed == true: support closed it, and the SDK shows it as read only.
+  },
+  onFailed: (conversationId, failure) {
+    // The conversation cannot open. Show your usual support screen.
+  },
+);
+```
+
+With `firebase_messaging`, call it from `FirebaseMessaging.onMessageOpenedApp` and, for an app that the tap started, with the message from `FirebaseMessaging.instance.getInitialMessage()`. The example app shows the full flow in [`example/lib/chat_push.dart`](example/lib/chat_push.dart).
+
+If a different SDK screen is on the screen, the SDK shows the conversation in its place.
+
+| `BabylAIConversationOpenFailure` | Cause |
+|---|---|
+| `notInitialized` | `initialize()` was not called. |
+| `invalidId` | The id is empty or is not a UUID. |
+| `notFound` | The conversation does not exist, or it belongs to a different user. |
+| `historyDisabled` | Chat history is off for your tenant. |
+| `authenticationFailed` | The token callback failed, or BabylAI refused the token. |
+
+When there is no connection, the SDK shows an error with a retry button. It does not call `onFailed`.
+
+BabylAI finds the user from the token. Send the same `user` object, with your fixed user id, each time your server asks for a token. A conversation opens only for its owner.
+
+**What your server does**
+
+1. Check `X-BabylAI-Signature`: it is `sha256=` plus the hex HMAC-SHA256 of `<X-BabylAI-Timestamp>.<raw body>`, with the signing secret from the dashboard.
+2. Refuse a call with a timestamp that is more than five minutes old.
+3. Ignore an `X-BabylAI-Event-Id` that you handled before. BabylAI sends the same id again on a retry.
+4. Answer in five seconds, then send the push with the `conversationId` to the devices of the user in `userId`.
+
 ## Customization
 
 ### Theme Configuration
@@ -513,6 +564,25 @@ static Future<void> launchActiveChat({
 **Parameters:**
 - `onMessageReceived`: Optional callback for handling new messages
 
+##### `openConversation()`
+
+Open one conversation by its id, for example after a notification tap. See [Chat Notifications](#5-chat-notifications).
+
+```dart
+static Future<void> openConversation({
+  required String conversationId,
+  BabylAITheme? theme,
+  void Function(String conversationId, bool isClosed)? onOpened,
+  void Function(String conversationId, BabylAIConversationOpenFailure failure)? onFailed,
+})
+```
+
+**Parameters:**
+- `conversationId`: The `conversationId` from the BabylAI webhook call
+- `theme`: Optional theme, defaults to the last used theme
+- `onOpened`: Called when the conversation is on the screen. `isClosed` is `true` for a closed conversation, which the SDK shows as read only
+- `onFailed`: Called when the conversation cannot open
+
 ##### `updateTheme()`
 
 Update the chat theme dynamically.
@@ -597,6 +667,14 @@ const ThemeConfig({
 
 - `light`: Light theme
 - `dark`: Dark theme
+
+#### BabylAIConversationOpenFailure
+
+- `notInitialized`: `initialize()` was not called
+- `invalidId`: The id is empty or is not a UUID
+- `notFound`: The conversation does not exist, or it belongs to a different user
+- `historyDisabled`: Chat history is off for the tenant
+- `authenticationFailed`: The token callback failed, or BabylAI refused the token
 
 ## Complete Example
 

@@ -38,6 +38,9 @@ public class BabylaiFlutterPlugin: NSObject, FlutterPlugin {
         case "launchActiveChat":
             handleLaunchActiveChat(call: call, result: result)
             
+        case "openConversation":
+            handleOpenConversation(call: call, result: result)
+            
         case "updateTheme":
             handleUpdateTheme(call: call, result: result)
             
@@ -226,6 +229,37 @@ public class BabylaiFlutterPlugin: NSObject, FlutterPlugin {
         }
     }
     
+    private func handleOpenConversation(call: FlutterMethodCall, result: @escaping FlutterResult) {
+        guard let args = call.arguments as? [String: Any],
+              let conversationId = args["conversationId"] as? String,
+              let themeString = args["theme"] as? String else {
+            result(FlutterError(code: "INVALID_ARGUMENTS", message: "Missing conversationId or theme", details: nil))
+            return
+        }
+        
+        let theme: BabylAITheme = themeString == "dark" ? .dark : .light
+        
+        DispatchQueue.main.async { [weak self] in
+            BabylAISDK.shared.presentConversation(
+                theme: theme,
+                conversationId: conversationId,
+                onOpened: { openedId, isClosed in
+                    self?.channel?.invokeMethod("onConversationOpened", arguments: [
+                        "conversationId": openedId,
+                        "isClosed": isClosed
+                    ])
+                },
+                onFailed: { failedId, failure in
+                    self?.channel?.invokeMethod("onConversationOpenFailed", arguments: [
+                        "conversationId": failedId,
+                        "failure": failure.wireName
+                    ])
+                }
+            )
+            result(nil)
+        }
+    }
+    
     private func handleUpdateTheme(call: FlutterMethodCall, result: @escaping FlutterResult) {
         guard let args = call.arguments as? [String: Any],
               let themeString = args["theme"] as? String else {
@@ -260,6 +294,20 @@ public class BabylaiFlutterPlugin: NSObject, FlutterPlugin {
         Task { @MainActor in
             await BabylAISDK.shared.reset()
             result(nil)
+        }
+    }
+}
+
+private extension BabylAIConversationOpenFailure {
+    var wireName: String {
+        switch self {
+        case .invalidId: return "invalidId"
+        case .notInitialized: return "notInitialized"
+        case .notFound: return "notFound"
+        case .historyDisabled: return "historyDisabled"
+        case .authenticationFailed: return "authenticationFailed"
+        // The SDK is a binary framework, so the compiler asks for a branch for cases a later version can add.
+        @unknown default: return "notFound"
         }
     }
 }

@@ -1,12 +1,15 @@
 import 'dart:async';
 import 'package:flutter/services.dart';
 import 'babylai_flutter_platform_interface.dart';
+import 'models/conversation_open_failure.dart';
 import 'models/theme_config.dart';
 import 'models/environment_config.dart';
 
 // Export models and enums for external use
 export 'babylai_flutter_platform_interface.dart'
     show BabylAILocale, BabylAITheme;
+export 'models/conversation_open_failure.dart'
+    show BabylAIConversationOpenFailure;
 export 'models/environment_config.dart'
     show BabylAIEnvironment, EnvironmentConfig;
 
@@ -18,6 +21,13 @@ class BabylaiFlutter {
   static void Function(String message)? _messageCallback;
   static void Function(String code, String message, String details)?
   _errorCallback;
+  static void Function(String conversationId, bool isClosed)?
+  _conversationOpenedCallback;
+  static void Function(
+    String conversationId,
+    BabylAIConversationOpenFailure failure,
+  )?
+  _conversationOpenFailedCallback;
 
   static bool _isInitialized = false;
   static String? _currentScreenId;
@@ -62,6 +72,24 @@ class BabylaiFlutter {
             final details = args['details'] as String? ?? '';
             _errorCallback!(code, message, details);
           }
+          break;
+
+        case 'onConversationOpened':
+          final args = call.arguments as Map;
+          _conversationOpenedCallback?.call(
+            args['conversationId'] as String,
+            args['isClosed'] as bool,
+          );
+          break;
+
+        case 'onConversationOpenFailed':
+          final args = call.arguments as Map;
+          _conversationOpenFailedCallback?.call(
+            args['conversationId'] as String,
+            BabylAIConversationOpenFailure.values.byName(
+              args['failure'] as String,
+            ),
+          );
           break;
       }
     });
@@ -180,6 +208,37 @@ class BabylaiFlutter {
 
     await BabylaiFlutterPlatform.instance.launchActiveChat(
       screenId: effectiveScreenId,
+      theme: effectiveTheme,
+    );
+  }
+
+  /// Opens one conversation by its id, for example after a notification tap; [onOpened] or [onFailed] reports the result.
+  static Future<void> openConversation({
+    required String conversationId,
+    BabylAITheme? theme,
+    void Function(String conversationId, bool isClosed)? onOpened,
+    void Function(
+      String conversationId,
+      BabylAIConversationOpenFailure failure,
+    )?
+    onFailed,
+  }) async {
+    if (!_isInitialized) {
+      onFailed?.call(
+        conversationId,
+        BabylAIConversationOpenFailure.notInitialized,
+      );
+      return;
+    }
+
+    _conversationOpenedCallback = onOpened;
+    _conversationOpenFailedCallback = onFailed;
+
+    final effectiveTheme = theme ?? _currentTheme;
+    _currentTheme = effectiveTheme;
+
+    await BabylaiFlutterPlatform.instance.openConversation(
+      conversationId: conversationId,
       theme: effectiveTheme,
     );
   }

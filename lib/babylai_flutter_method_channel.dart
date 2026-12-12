@@ -64,6 +64,17 @@ class MethodChannelBabylaiFlutter extends BabylaiFlutterPlatform {
   }
 
   @override
+  Future<void> openConversation({
+    required String conversationId,
+    required BabylAITheme theme,
+  }) async {
+    await methodChannel.invokeMethod<void>('openConversation', {
+      'conversationId': conversationId,
+      'theme': theme == BabylAITheme.dark ? 'dark' : 'light',
+    });
+  }
+
+  @override
   Future<void> updateTheme(BabylAITheme theme) async {
     await methodChannel.invokeMethod<void>('updateTheme', {
       'theme': theme == BabylAITheme.dark ? 'dark' : 'light',

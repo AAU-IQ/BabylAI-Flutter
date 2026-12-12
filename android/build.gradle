@@ -151,6 +151,7 @@ android {
         // ViewModel for MVVM architecture
         api("androidx.lifecycle:lifecycle-viewmodel-compose:2.7.0")
         api("androidx.lifecycle:lifecycle-viewmodel-ktx:2.7.0")
+        api("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
 
         testImplementation("org.jetbrains.kotlin:kotlin-test")
         testImplementation("org.mockito:mockito-core:5.0.0")

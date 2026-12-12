@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## 1.0.27 - 2026-12-12
+
+- Update native Android and iOS SDKs to 1.1.33
+- Add chat notifications support: the SDK tells BabylAI when the user is on the chat screen, so BabylAI calls your webhook only for replies the user did not see
+- Add `openConversation()` to open one conversation by its id, for example after a notification tap. `onOpened` or `onFailed` reports the result
+- Each SDK request has the header `X-BabylAI-Client`, so BabylAI calls the webhook only for chats from this plugin version or later
+
 ## 1.0.26 - 2026-12-09
 
 - Update native Android and iOS SDKs to 1.1.32

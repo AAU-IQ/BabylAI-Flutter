@@ -59,6 +59,7 @@ class BabylaiFlutterPlugin :
             "setTokenCallback" -> handleSetTokenCallback(result)
             "launchChat" -> handleLaunch(call, result, isDirect = false)
             "launchActiveChat" -> handleLaunch(call, result, isDirect = true)
+            "openConversation" -> handleOpenConversation(call, result)
             "updateTheme" -> handleUpdateTheme(call, result)
             "updateLocale" -> handleUpdateLocale(call, result)
             "getLocale" -> handleGetLocale(result)
@@ -189,6 +190,21 @@ class BabylaiFlutterPlugin :
             putExtra(BabylAIHostActivity.EXTRA_SCREEN_ID, screenId)
             putExtra(BabylAIHostActivity.EXTRA_IS_DIRECT, isDirect)
             putExtra(BabylAIHostActivity.EXTRA_THEME, theme)
+        }
+        act.startActivity(intent)
+        result.success(null)
+    }
+
+    private fun handleOpenConversation(call: MethodCall, result: Result) {
+        val args = call.arguments as? Map<*, *> ?: run { result.error("INVALID_ARGUMENTS", "Invalid args", null); return }
+        val conversationId = args["conversationId"] as? String ?: run { result.error("MISSING", "conversationId required", null); return }
+        val theme = if (args["theme"] == "dark") "dark" else "light"
+        val act = activity ?: run { result.error("NO_ACTIVITY", "Activity not available", null); return }
+        val intent = Intent(act, BabylAIHostActivity::class.java).apply {
+            putExtra(BabylAIHostActivity.EXTRA_CONVERSATION_ID, conversationId)
+            putExtra(BabylAIHostActivity.EXTRA_THEME, theme)
+            // An SDK screen that is already open shows the conversation itself, so no second screen goes on top of it.
+            addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
         }
         act.startActivity(intent)
         result.success(null)

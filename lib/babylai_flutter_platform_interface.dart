@@ -69,6 +69,14 @@ abstract class BabylaiFlutterPlatform extends PlatformInterface {
     throw UnimplementedError('launchActiveChat() has not been implemented.');
   }
 
+  /// Open one conversation by its id
+  Future<void> openConversation({
+    required String conversationId,
+    required BabylAITheme theme,
+  }) {
+    throw UnimplementedError('openConversation() has not been implemented.');
+  }
+
   /// Update theme
   Future<void> updateTheme(BabylAITheme theme) {
     throw UnimplementedError('updateTheme() has not been implemented.');

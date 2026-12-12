@@ -116,11 +116,18 @@ class _BabylAIDemoState extends State<BabylAIDemo> {
   BabylAILocale _currentLocale = BabylAILocale.english;
   BabylAITheme _currentTheme = BabylAITheme.light;
   bool _isInitialized = false;
+  final _conversationIdController = TextEditingController();
 
   @override
   void initState() {
     super.initState();
     _initPlatformState();
+  }
+
+  @override
+  void dispose() {
+    _conversationIdController.dispose();
+    super.dispose();
   }
 
   Future<void> _initPlatformState() async {
@@ -185,6 +192,25 @@ class _BabylAIDemoState extends State<BabylAIDemo> {
     }
   }
 
+  Future<void> _openConversation() async {
+    final messenger = ScaffoldMessenger.of(context);
+
+    await BabylaiFlutter.openConversation(
+      conversationId: _conversationIdController.text.trim(),
+      theme: _currentTheme,
+      onOpened: (conversationId, isClosed) {
+        debugPrint('Conversation $conversationId opened, closed: $isClosed');
+      },
+      onFailed: (conversationId, failure) {
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text('Could not open the conversation: ${failure.name}'),
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -243,6 +269,27 @@ class _BabylAIDemoState extends State<BabylAIDemo> {
                 onPressed: _isInitialized ? _launchChat : null,
                 icon: const Icon(Icons.chat),
                 label: const Text('Launch BabylAI Chat'),
+                style: ElevatedButton.styleFrom(
+                  minimumSize: const Size(200, 50),
+                ),
+              ),
+              const SizedBox(height: 16),
+
+              // A notification tap calls openConversation with the id from the push; this field stands in for the tap.
+              TextField(
+                controller: _conversationIdController,
+                textInputAction: TextInputAction.done,
+                onSubmitted: (_) => _openConversation(),
+                decoration: const InputDecoration(
+                  labelText: 'Conversation ID',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 8),
+              ElevatedButton.icon(
+                onPressed: _isInitialized ? _openConversation : null,
+                icon: const Icon(Icons.forum),
+                label: const Text('Open conversation by ID'),
                 style: ElevatedButton.styleFrom(
                   minimumSize: const Size(200, 50),
                 ),

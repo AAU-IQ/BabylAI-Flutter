@@ -8,6 +8,8 @@ import 'package:http/http.dart' as http;
 import 'package:babylai_flutter/models/theme_config.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
+import 'chat_push.dart';
+
 late final String? _screenId;
 
 // History finds the user from the token, so this object goes to get-token and to userInfo.
@@ -83,6 +85,13 @@ Future<void> main() async {
     },
   );
 
+  // The example still runs when Firebase refuses the values in .env; only push is off then.
+  try {
+    await ChatPush.instance.start();
+  } on Exception catch (e) {
+    debugPrint('Push is off: $e');
+  }
+
   runApp(const MyApp());
 }
 
@@ -117,11 +126,16 @@ class _BabylAIDemoState extends State<BabylAIDemo> {
   BabylAITheme _currentTheme = BabylAITheme.light;
   bool _isInitialized = false;
   final _conversationIdController = TextEditingController();
+  bool _isRegisteringForPush = false;
+  String _pushStatus = ChatPush.instance.isReady
+      ? 'Not registered'
+      : 'Push is off: add the Firebase values to .env';
 
   @override
   void initState() {
     super.initState();
     _initPlatformState();
+    ChatPush.instance.listenForTaps(_openConversation);
   }
 
   @override
@@ -192,14 +206,34 @@ class _BabylAIDemoState extends State<BabylAIDemo> {
     }
   }
 
-  Future<void> _openConversation() async {
+  Future<void> _registerForPush() async {
+    setState(() => _isRegisteringForPush = true);
+
+    final userId = demoUser['id'] as String;
+    String status;
+    try {
+      await ChatPush.instance.registerDevice(userId: userId);
+      status = 'Registered for user $userId';
+    } on Exception catch (e) {
+      status = 'Could not register: $e';
+    }
+
+    if (!mounted) return;
+    setState(() {
+      _isRegisteringForPush = false;
+      _pushStatus = status;
+    });
+  }
+
+  Future<void> _openConversation(String conversationId) async {
     final messenger = ScaffoldMessenger.of(context);
 
     await BabylaiFlutter.openConversation(
-      conversationId: _conversationIdController.text.trim(),
+      conversationId: conversationId,
       theme: _currentTheme,
       onOpened: (conversationId, isClosed) {
         debugPrint('Conversation $conversationId opened, closed: $isClosed');
+        ChatPush.instance.clear(conversationId);
       },
       onFailed: (conversationId, failure) {
         messenger.showSnackBar(
@@ -275,11 +309,31 @@ class _BabylAIDemoState extends State<BabylAIDemo> {
               ),
               const SizedBox(height: 16),
 
-              // A notification tap calls openConversation with the id from the push; this field stands in for the tap.
+              // The customer backend sends the push; it must know which device token belongs to the user.
+              Text(_pushStatus, textAlign: TextAlign.center),
+              const SizedBox(height: 8),
+              ElevatedButton.icon(
+                onPressed: ChatPush.instance.isReady && !_isRegisteringForPush
+                    ? _registerForPush
+                    : null,
+                icon: _isRegisteringForPush
+                    ? const SizedBox.square(
+                        dimension: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.notifications_active),
+                label: const Text('Register this device for notifications'),
+                style: ElevatedButton.styleFrom(
+                  minimumSize: const Size(200, 50),
+                ),
+              ),
+              const SizedBox(height: 16),
+
+              // A notification tap calls openConversation with the id from the push; this field does the same by hand.
               TextField(
                 controller: _conversationIdController,
                 textInputAction: TextInputAction.done,
-                onSubmitted: (_) => _openConversation(),
+                onSubmitted: (value) => _openConversation(value.trim()),
                 decoration: const InputDecoration(
                   labelText: 'Conversation ID',
                   border: OutlineInputBorder(),
@@ -287,7 +341,11 @@ class _BabylAIDemoState extends State<BabylAIDemo> {
               ),
               const SizedBox(height: 8),
               ElevatedButton.icon(
-                onPressed: _isInitialized ? _openConversation : null,
+                onPressed: _isInitialized
+                    ? () => _openConversation(
+                        _conversationIdController.text.trim(),
+                      )
+                    : null,
                 icon: const Icon(Icons.forum),
                 label: const Text('Open conversation by ID'),
                 style: ElevatedButton.styleFrom(

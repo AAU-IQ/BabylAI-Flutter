@@ -441,7 +441,7 @@ await BabylaiFlutter.openConversation(
 );
 ```
 
-With `firebase_messaging`, call it from `FirebaseMessaging.onMessageOpenedApp` and, for an app that the tap started, with the message from `FirebaseMessaging.instance.getInitialMessage()`.
+With `firebase_messaging`, call it from `FirebaseMessaging.onMessageOpenedApp` and, for an app that the tap started, with the message from `FirebaseMessaging.instance.getInitialMessage()`. The example app shows the full flow in [`example/lib/chat_push.dart`](example/lib/chat_push.dart).
 
 If a different SDK screen is on the screen, the SDK shows the conversation in its place.
 

@@ -3,7 +3,7 @@ PODS:
     - AblyDeltaCodec (= 1.3.3)
     - msgpack (= 0.4.0)
   - AblyDeltaCodec (1.3.3)
-  - babylai_flutter (1.0.27):
+  - babylai_flutter (1.0.28):
     - Ably (~> 1.2)
     - Flutter
     - lottie-ios (~> 4.5)
@@ -116,7 +116,7 @@ EXTERNAL SOURCES:
 SPEC CHECKSUMS:
   Ably: a377bacad74e121a0d14f2489359d23af8a0b17d
   AblyDeltaCodec: add5d06a756b3581b12aab5b5500a320b8c55bea
-  babylai_flutter: 08dd492088e66ec2482c24d70b254317bb6cf866
+  babylai_flutter: 6fea780ac90987797588c995f5b45e072c9b8674
   Firebase: e3c5ab38229ae085490d02398d97b9f5374bbe6e
   firebase_core: 4d065e808a89f0eaa0df16660666783f9ea13d38
   firebase_messaging: d66dd9b68ca259955678628aa4f3e4294d055790

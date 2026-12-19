@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## 1.0.28 - 2026-12-19
+
+- Update native Android SDK to 1.1.34
+- Fix an Android crash when the user taps Camera in the chat and the app declares the `CAMERA` permission but does not have it. The SDK now asks for the permission first and shows a message if the user refuses
+
 ## 1.0.27 - 2026-12-12
 
 - Update native Android and iOS SDKs to 1.1.33

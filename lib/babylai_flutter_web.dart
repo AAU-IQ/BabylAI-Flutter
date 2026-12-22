@@ -92,6 +92,9 @@ class BabylaiFlutterWeb extends BabylaiFlutterPlatform {
   bool _isOpen = false;
   bool _showActiveChat = false;
 
+  /// Changes on [initialize] and [reset], so work that started before them can see that it is too late.
+  int _session = 0;
+
   // One function object each, so React sees the same props on each render.
   late final JSFunction _getTokenJs = _getToken.toJS;
   late final JSFunction _onOpenChangeJs = _onOpenChange.toJS;
@@ -185,6 +188,7 @@ class BabylaiFlutterWeb extends BabylaiFlutterPlatform {
   }
 
   Future<void> _show(String screenId, {required bool activeChat}) async {
+    final session = _session;
     final _Modules modules;
     try {
       modules = await _whenReady();
@@ -196,6 +200,9 @@ class BabylaiFlutterWeb extends BabylaiFlutterPlatform {
         details: '$error',
       );
     }
+
+    // The app logged out or changed the user while the widget loaded.
+    if (session != _session) return;
 
     _modules = modules;
     _screenId = screenId;
@@ -275,6 +282,7 @@ class BabylaiFlutterWeb extends BabylaiFlutterPlatform {
   }
 
   void _unmount() {
+    _session++;
     _root?.unmount();
     _root = null;
     _container?.remove();
@@ -292,6 +300,7 @@ class BabylaiFlutterWeb extends BabylaiFlutterPlatform {
   JSPromise<JSObject> _getToken() => _tokenResponse().toJS;
 
   Future<JSObject> _tokenResponse() async {
+    final session = _session;
     final String token;
     try {
       token = await _callbacks!.getToken();
@@ -300,6 +309,8 @@ class BabylaiFlutterWeb extends BabylaiFlutterPlatform {
           'BABYLAI_AUTH_2004', 'Token refresh failed', '$error');
       rethrow;
     }
+    // The widget stores the token that it gets, and this one belongs to the earlier user.
+    if (session != _session) throw StateError('The BabylAI session changed');
 
     final response = JSObject()..['token'] = token.toJS;
     final expiresIn = _secondsUntilExpiry(token);

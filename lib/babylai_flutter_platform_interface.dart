@@ -1,6 +1,7 @@
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 
 import 'babylai_flutter_method_channel.dart';
+import 'models/conversation_open_failure.dart';
 import 'models/theme_config.dart';
 import 'models/environment_config.dart';
 
@@ -11,6 +12,25 @@ enum BabylAILocale { english, arabic }
 
 /// Enum for BabylAI theme
 enum BabylAITheme { light, dark }
+
+/// The app callbacks, for a platform that has no method channel to receive them on.
+class BabylAIHostCallbacks {
+  const BabylAIHostCallbacks({
+    required this.getToken,
+    required this.onMessageReceived,
+    required this.onError,
+    required this.onConversationOpenFailed,
+  });
+
+  final Future<String> Function() getToken;
+  final void Function(String message) onMessageReceived;
+  final void Function(String code, String message, String details) onError;
+  final void Function(
+    String conversationId,
+    BabylAIConversationOpenFailure failure,
+  )
+  onConversationOpenFailed;
+}
 
 abstract class BabylaiFlutterPlatform extends PlatformInterface {
   /// Constructs a BabylaiFlutterPlatform.
@@ -32,6 +52,9 @@ abstract class BabylaiFlutterPlatform extends PlatformInterface {
     PlatformInterface.verifyToken(instance, _token);
     _instance = instance;
   }
+
+  /// Gives the app callbacks to the platform. Android and iOS get them on the method channel, so the default does nothing.
+  void setHostCallbacks(BabylAIHostCallbacks callbacks) {}
 
   Future<String?> getPlatformVersion() {
     throw UnimplementedError('platformVersion() has not been implemented.');

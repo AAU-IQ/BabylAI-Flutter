@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## 1.0.29 - 2026-12-22
+
+- Add Flutter web support. The same Dart code shows the BabylAI web widget as a full-screen screen above the Flutter page, with the same layout as the Android and iOS SDKs, and you do not change `web/index.html`
+- On web, the plugin loads the widget from `https://esm.sh`. The README section "Web Setup" lists the features that the web widget does not have
+
 ## 1.0.28 - 2026-12-19
 
 - Update native Android SDK to 1.1.34

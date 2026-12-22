@@ -15,6 +15,12 @@ For help getting started with Flutter development, view the
 [online documentation](https://docs.flutter.dev/), which offers tutorials,
 samples, guidance on mobile development, and a full API reference.
 
+## Run the example
+
+Copy `.env.example` to `.env`. Set `SCREEN_ID`, and set `TOKEN_URL` to the address on your backend that gives the chat token. The example sends `POST` with `{ "user": { "id": "..." } }` and reads `token` from the answer.
+
+Your backend holds the BabylAI API key. Never put the key in `.env`: the app packs that file, so everyone can read it.
+
 ## Chat notifications (optional)
 
 The example shows the full flow in `lib/chat_push.dart`: it gets the push with `firebase_messaging`, shows it, and opens the conversation when the user taps it.

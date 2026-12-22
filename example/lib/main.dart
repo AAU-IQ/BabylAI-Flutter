@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:babylai_flutter/babylai_flutter.dart';
@@ -20,30 +21,25 @@ Future<void> main() async {
 
   await dotenv.load(fileName: '.env');
 
-  final apiKey = dotenv.env['API_KEY'];
-  final tenantId = dotenv.env['TENANT_ID'];
+  final tokenUrl = dotenv.env['TOKEN_URL'];
   _screenId = dotenv.env['SCREEN_ID'];
 
-  if (apiKey == null ||
-      apiKey.isEmpty ||
-      tenantId == null ||
-      tenantId.isEmpty ||
+  if (tokenUrl == null ||
+      tokenUrl.isEmpty ||
       _screenId == null ||
       _screenId?.isEmpty == true) {
     throw Exception(
-      'Missing API_KEY or TENANT_ID or SCREEN_ID in .env.\n'
-      'Create example/.env based on example/.env.example and add your credentials.',
+      'Missing TOKEN_URL or SCREEN_ID in .env.\n'
+      'Create example/.env based on example/.env.example, and see example/README.md.',
     );
   }
 
   Future<String> getAuthToken() async {
-    // Example: Fetch token from your backend
+    // The backend holds the BabylAI API key. Never put the key in an app: all its files are public.
     final response = await http.post(
-      Uri.parse(
-        'https://babylai-be.dev.kvm.creativeadvtech.ml/Auth/client/get-token',
-      ),
+      Uri.parse(tokenUrl),
       headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({'apiKey': apiKey, 'tenantId': tenantId, 'user': demoUser}),
+      body: jsonEncode({'user': demoUser}),
     );
 
     if (response.statusCode == 200) {
@@ -86,10 +82,13 @@ Future<void> main() async {
   );
 
   // The example still runs when Firebase refuses the values in .env; only push is off then.
-  try {
-    await ChatPush.instance.start();
-  } on Exception catch (e) {
-    debugPrint('Push is off: $e');
+  // The push setup is for Android and iOS, so the web build leaves it out.
+  if (!kIsWeb) {
+    try {
+      await ChatPush.instance.start();
+    } on Exception catch (e) {
+      debugPrint('Push is off: $e');
+    }
   }
 
   runApp(const MyApp());

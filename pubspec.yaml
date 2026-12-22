@@ -1,6 +1,6 @@
 name: babylai_flutter
 description: "Flutter plugin for BabylAI SDK - AI-powered chat integration with support for multiple themes and languages."
-version: 1.0.28
+version: 1.0.29
 homepage: https://github.com/AAU-IQ/BabylAI-Flutter
 repository: https://github.com/AAU-IQ/BabylAI-Flutter
 issue_tracker: https://github.com/AAU-IQ/BabylAI-Flutter/issues
@@ -12,7 +12,10 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_web_plugins:
+    sdk: flutter
   plugin_platform_interface: ^2.0.2
+  web: ^1.1.0
 
 dev_dependencies:
   flutter_test:
@@ -41,6 +44,9 @@ flutter:
         pluginClass: BabylaiFlutterPlugin
       ios:
         pluginClass: BabylaiFlutterPlugin
+      web:
+        pluginClass: BabylaiFlutterWeb
+        fileName: babylai_flutter_web.dart
 
   # To add assets to your plugin package, add an assets section, like this:
   #

@@ -13,15 +13,14 @@ import 'models/theme_config.dart';
 
 /// Version of `@aslaluroba/help-center-react` that the plugin loads.
 ///
-/// When you change it, also change `@aslaluroba/help-center-core` in [_widgetDeps] to the
-/// core version that this version depends on.
-const _widgetVersion = '3.7.0';
+/// When you change it, also change [_widgetDeps] to the versions that this version depends on.
+const _widgetVersion = '3.7.1';
 
 /// Exact versions for the widget's dependencies; without them esm.sh takes the newest version that each range allows.
 const _widgetDeps =
-    'react@18.3.1,react-dom@18.3.1,@aslaluroba/help-center-core@1.5.0,'
-    'ably@2.30.0,i18next@26.5.11,clsx@2.1.1,tailwind-merge@3.7.0,'
-    'react-markdown@10.1.0,@tabler/icons-react@3.50.0,'
+    'react@18.3.1,react-dom@18.3.1,@aslaluroba/help-center-core@1.6.0,'
+    'ably@2.30.0,i18next@27.2.16,clsx@2.1.1,tailwind-merge@3.7.3,'
+    'react-markdown@10.1.0,@tabler/icons-react@3.61.0,'
     'class-variance-authority@0.7.1';
 
 // `bundle` puts the dependencies in the widget's file. Without it the widget cannot find

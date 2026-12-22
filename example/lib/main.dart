@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:babylai_flutter/babylai_flutter.dart';
@@ -86,10 +87,13 @@ Future<void> main() async {
   );
 
   // The example still runs when Firebase refuses the values in .env; only push is off then.
-  try {
-    await ChatPush.instance.start();
-  } on Exception catch (e) {
-    debugPrint('Push is off: $e');
+  // The push setup is for Android and iOS, so the web build leaves it out.
+  if (!kIsWeb) {
+    try {
+      await ChatPush.instance.start();
+    } on Exception catch (e) {
+      debugPrint('Push is off: $e');
+    }
   }
 
   runApp(const MyApp());

@@ -4,7 +4,7 @@
 
 # BabylAI Flutter
 
-A Flutter plugin that provides seamless integration with BabylAI's native Android and iOS SDKs, enabling AI-powered chat functionality in your Flutter applications.
+A Flutter plugin that provides seamless integration with BabylAI's native Android and iOS SDKs, enabling AI-powered chat functionality in your Flutter applications. On Flutter web, the plugin shows the BabylAI web widget.
 
 ## Features
 
@@ -21,6 +21,7 @@ A Flutter plugin that provides seamless integration with BabylAI's native Androi
 - 🏗️ Environment-based configuration (Production/Development with logging control)
 - 🔒 Secure, predefined API endpoints
 - 📱 Native performance on both iOS and Android
+- 🌐 **Flutter Web** - The same Dart code shows the BabylAI web widget (see [Web Setup](#web-setup))
 
 ## Installation
 
@@ -30,7 +31,7 @@ Add this to your package's `pubspec.yaml` file:
 
 ```yaml
 dependencies:
-  babylai_flutter: ^1.0.28
+  babylai_flutter: ^1.0.29
 ```
 
 Then run:
@@ -93,6 +94,30 @@ The plugin automatically:
 - Downloads the BabylAI Android SDK from Maven Central (`io.github.aau-iq:babylai-android-sdk`)
 - Configures all necessary dependencies
 - Applies ProGuard rules for release builds
+
+#### Web Setup
+
+✅ **No setup required!** You use the same Dart code as on Android and iOS, and you do not change `web/index.html`.
+
+The plugin loads the BabylAI web widget from `https://esm.sh` when the app starts. `launchChat()` shows it as a full-screen screen above your Flutter page, with the same layout as the Android and iOS SDKs: the help screen with the option cards, the chat, the end-chat dialog and the rating in the chat. The widget shows no floating button and no "Powered by" footer. If your site has a Content Security Policy, allow `https://esm.sh` for scripts and styles. The widget also loads its font from Google Fonts and connects to the BabylAI API and to Ably.
+
+> **⚠️ Token on web:** all files of a web app are public. Do not put your BabylAI API key in the app. In `tokenCallback`, get the token from your own server.
+
+The web widget does not have all the features of the native SDKs:
+
+| API | On web |
+| --- | --- |
+| `updateTheme()` and the `theme` parameters | No effect. The widget has no dark theme |
+| `ThemeConfig` | Only `primaryColorHex` applies |
+| `enableHistory` | No effect. The widget has no chat history |
+| `openConversation()` | Calls `onFailed` with `BabylAIConversationOpenFailure.historyDisabled` |
+| `launchActiveChat()` | Opens the active chat. If there is no active chat, the help screen shows |
+| `ThemeConfig` logos | No effect. The chat header and the assistant avatar show the BabylAI logo |
+| "Powered by BabylAI" | Not shown |
+| `reset()` | Removes the widget and its stored token. It does not end the active chat on the server |
+| `onError` | Reports `BABYLAI_NET_1002` when the widget does not load and `BABYLAI_AUTH_2004` when your token callback fails |
+
+If the widget does not load, `launchChat()` throws a `PlatformException` with the code `BABYLAI_NET_1002`.
 
 ## Usage
 

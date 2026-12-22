@@ -131,6 +131,18 @@ class BabylaiFlutter {
     _errorCallback = onError;
     _currentScreenId = null;
 
+    // The callbacks can change after this call, so the platform reads them at call time.
+    BabylaiFlutterPlatform.instance.setHostCallbacks(
+      BabylAIHostCallbacks(
+        getToken: () => _tokenCallback!(),
+        onMessageReceived: (message) => _messageCallback?.call(message),
+        onError: (code, message, details) =>
+            _errorCallback?.call(code, message, details),
+        onConversationOpenFailed: (conversationId, failure) =>
+            _conversationOpenFailedCallback?.call(conversationId, failure),
+      ),
+    );
+
     // Initialize on native side
     await BabylaiFlutterPlatform.instance.initialize(
       environmentConfig: environmentConfig,
